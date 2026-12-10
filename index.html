@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinic AI Concierge: an AI front desk for aesthetic clinics</title>
+<meta name="description" content="Kate, an AI front desk for aesthetic clinics in Singapore. She answers enquiries on WhatsApp, Instagram and Facebook Messenger, books consults with a deposit, sends bills and reminders, and hands anything medical to your team.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b2450'/%3E%3Cpath d='M9 11h14a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-8l-5 4v-4a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z' fill='%23f9e2ea'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, assured and clinical-elegant: a service a doctor-owner trusts with patients
+   IDEA a clinic's front desk, reimagined as one assistant and her team
+   PICTURE a phone showing Kate booking a patient late at night, with the clinic's side beside it
+   COLOUR white ground, deep plum bands, blush for patients, teal for automation, burnt orange for "a person steps in"
+   TYPE Instrument Serif headings, Plus Jakarta Sans text (same as the live demo)
+   LAYOUT plum hero with text left and phone right; full-width bands below; everything stacks under 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140c13);--ink:light-dark(#24131f,#f5eaf0);--mute:light-dark(#6f5a68,#b8a4b1);
+--plum:light-dark(#5b2450,#d79ac6);--band:light-dark(#5b2450,#33152e);--blush:light-dark(#f9e2ea,#43253a);
+--panel:light-dark(#fbf5f8,#1d121b);--line:light-dark(#ecdde5,#3a2836);--teal:light-dark(#0a7c77,#4fd1c5);
+--warn:light-dark(#b4441b,#ff9a6b);--chat:#f4ede9;--frame:#1c1118}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,64px)}
+h2{font-size:clamp(32px,4.4vw,48px);margin-bottom:12px}
+h3{font-size:18px;line-height:1.3;margin:0 0 6px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin:0 0 32px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.btn svg{flex:none}
+.b1{background:#fff;color:#5b2450}
+.b2{background:#25d366;color:#0b2e1a}
+.b3{background:var(--plum);color:var(--bg)}
+.b4{background:none;border:1.5px solid var(--plum);color:var(--plum)}
+.btn:hover{filter:brightness(1.06)}
+/* nav */
+.nav{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.nav .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;flex:none}
+.brand i{width:32px;height:32px;border-radius:9px;background:var(--plum);display:grid;place-items:center}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.links a{flex:none;padding:10px 12px;border-radius:10px;text-decoration:none;font-size:15px;color:var(--mute)}
+.links a:hover{color:var(--ink);background:var(--panel)}
+.nav .btn{min-height:44px;padding:0 16px;font-size:15px}
+.nav .btn{margin-left:auto}
+@media(max-width:480px){.nav .wrap{gap:10px}.nav .btn{padding:0 12px;font-size:14px}.brand{font-size:15px}}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+@media(max-width:899px){.links{order:3;flex-basis:100%}}
+/* hero */
+.hero{background:var(--band);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero p{font-size:19px;color:#f1dceb;max-width:54ch;margin:20px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero small{display:block;margin-top:18px;font-size:14px;color:#e2c3d8}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0}
+.ph{width:min(330px,100%);border:9px solid var(--frame);border-radius:34px;background:var(--chat);overflow:hidden;box-shadow:0 30px 60px -30px #000a;color:#24131f}
+.ph-top{display:flex;gap:10px;align-items:center;padding:12px 14px;background:#5b2450;color:#fff}
+.av{width:34px;height:34px;border-radius:50%;background:#f9e2ea;color:#5b2450;display:grid;place-items:center;font-weight:700;flex:none}
+.ph-top b{display:block;font-size:14px;line-height:1.2}
+.ph-top span{font-size:13px;color:#ecd2e3}
+.feed{display:flex;flex-direction:column;gap:6px;padding:14px 10px 16px}
+.bb{max-width:86%;padding:7px 10px;border-radius:13px;font-size:14px;line-height:1.4;background:#fff}
+.bb.me{align-self:flex-end;background:#f9e2ea}
+.bb.ai{align-self:flex-start;border-top-left-radius:4px}
+.bb time{display:block;text-align:right;font-size:13px;color:#7a6573}
+.okc{align-self:flex-start;background:#fff;border-radius:13px;padding:9px 11px;font-size:14px;border-left:0}
+.okc b{color:#0a7c77}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tag{background:#fff;color:#24131f;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.tag i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.sample{text-align:center;font-size:13px;color:#e2c3d8;margin:0}
+/* journey */
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative;margin-top:8px}
+.route::before{content:"";position:absolute;left:4%;right:4%;top:22px;height:3px;background:var(--line)}
+.stop{position:relative}
+.dot{width:46px;height:46px;border-radius:50%;background:var(--bg);border:3px solid var(--plum);display:grid;place-items:center;color:var(--plum);margin-bottom:14px}
+.stop p{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.fix{font-size:15px;font-weight:600;color:var(--teal)}
+/* team */
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.grp>p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.ag{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.ag i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--blush);color:var(--plum);font-style:normal;font-weight:700}
+.grp.staff .ag i{background:color-mix(in srgb,var(--teal) 15%,var(--bg));color:var(--teal)}
+.ag b{display:block}
+.ag span{font-size:15px;color:var(--mute)}
+/* features */
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px}
+.f h3{display:flex;gap:10px;align-items:center}
+.f h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--plum);flex:none}
+.f p{margin:0;color:var(--mute);font-size:15px}
+/* your clinic */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding:0 0 22px}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--plum);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.steps p{margin:0;color:var(--mute);font-size:15px}
+.sys{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.sys li{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.sys li span{display:block;font-size:15px;color:var(--mute)}
+/* finder */
+.finder{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,48px);align-items:start}
+.probs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.probs label{display:flex;gap:10px;align-items:flex-start;min-height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;font-size:15px;line-height:1.35}
+.probs label:has(input:checked){border-color:var(--plum);background:var(--blush)}
+.probs input{width:20px;height:20px;margin:0;accent-color:var(--plum);flex:none}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.result{background:var(--bg);border:2px solid var(--plum);border-radius:20px;padding:22px}
+.result h3{font-size:20px}
+.ph1,.ph2{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.ph1 li{padding:10px 12px;border-radius:12px;background:var(--blush)}
+.ph2 li{padding:8px 12px;border-radius:12px;border:1px solid var(--line)}
+.ph1 li span,.ph2 li span{display:block;font-size:14px;color:var(--mute)}
+.result h4{font-size:14px;margin:0 0 8px}
+.result .cta{margin-top:6px}
+.result textarea{width:100%;height:110px;margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;background:var(--panel);resize:vertical}
+.copied{font-size:14px;color:var(--teal);min-height:1.4em;margin:6px 0 0}
+/* demo */
+.demo{background:var(--blush)}
+.demo .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:center}
+.demo ul{margin:0;padding-left:20px;color:var(--ink)}
+.demo li{margin-bottom:4px}
+/* safety */
+.safe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px}
+.safe div{padding-top:16px;border-top:3px solid var(--plum)}
+.safe p{margin:0;color:var(--mute);font-size:15px}
+/* grow */
+.chan{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}
+.chan span{padding:10px 16px;border-radius:999px;border:1.5px solid var(--plum);font-weight:600;color:var(--plum)}
+/* faq */
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:18px 0;font-weight:600;font-size:17px;list-style-position:outside}
+details p{margin:0 0 18px;color:var(--mute);max-width:70ch}
+/* contact */
+.contact{background:var(--band);color:#fff}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 64px;align-items:center}
+.contact p{color:#f1dceb;font-size:18px;margin:0}
+.cards{display:grid;gap:10px}
+.cards a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px 18px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff33;text-decoration:none}
+.cards a:hover{background:#ffffff22}
+.cards span{font-size:14px;color:#e2c3d8}
+.cards b{overflow-wrap:anywhere;text-align:right}
+.democ{font-size:14px!important;color:#e2c3d8!important;margin:4px 0 0!important}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+[hidden]{display:none!important}
+@media(max-width:960px){.feat,.safe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.route{grid-template-columns:minmax(0,1fr)}.route::before{left:22px;right:auto;top:8px;bottom:8px;width:3px;height:auto}.stop{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 16px}.stop .dot{grid-row:span 3;margin:0}}
+@media(max-width:760px){.hero .wrap,.team,.split,.fgrid,.demo .wrap,.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.feat,.safe,.probs{grid-template-columns:minmax(0,1fr)}h3{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><i><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H15l-7 6v-6H5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3z" fill="#f9e2ea"/></svg></i><span data-k="name">Clinic AI Concierge</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#problem">The problem</a><a href="#team">Kate's team</a><a href="#features">Features</a><a href="#your-clinic">Your clinic</a><a href="#finder">What you need</a><a href="#safety">Safety</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+    </nav>
+    <a class="btn b3 wa" href="#contact">Chat on WhatsApp</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>An AI front desk for aesthetic clinics</h1>
+      <p><span data-k="assistant">Kate</span> answers every enquiry on WhatsApp, Instagram and Facebook Messenger within a minute, day or night. She books consults with a deposit, sends confirmations, bills and reminders, and hands anything medical to your team.</p>
+      <div class="cta">
+        <a class="btn b1 demo-link" href="https://keitgh.github.io/clinic-chatbot-demo/">Try the live demo</a>
+        <a class="btn b2 wa" href="#contact"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Chat with us on WhatsApp</a>
+      </div>
+      <small>For licensed medical aesthetic clinics and med spas in Singapore.</small>
+    </div>
+    <div class="stage" aria-label="Sample conversation with Kate">
+      <div class="ph" role="img" aria-label="A patient asks about jawline slimming at 11:47 pm and Kate books her a Saturday consult with a paid deposit">
+        <div class="ph-top"><div class="av">K</div><div><b><span data-k="assistant">Kate</span> · your clinic</b><span>AI assistant · replies 24/7</span></div></div>
+        <div class="feed">
+          <div class="bb me">Hi, how much for jawline slimming?<time>11:47 pm</time></div>
+          <div class="bb ai">Hi, I'm <span data-k="assistant">Kate</span>, the clinic's AI assistant. It starts from S$450, and the doctor confirms the price at your consult. Shall I find you a slot?<time>11:47 pm</time></div>
+          <div class="bb me">Saturday morning?<time>11:48 pm</time></div>
+          <div class="bb ai">Sat, 10:00 am is open. A S$50 deposit confirms it, and it comes off your bill.<time>11:48 pm</time></div>
+          <div class="okc"><b>Booked</b> · Sat, 10:00 am · deposit paid</div>
+        </div>
+      </div>
+      <div class="tags"><span class="tag"><i style="background:#0a7c77"></i>First reply in 38 sec</span><span class="tag"><i style="background:#5b2450"></i>Added to clinic calendar</span></div>
+      <p class="sample">Sample conversation with sample prices.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="problem">
+  <div class="wrap">
+    <h2>Clinics pay for every enquiry, then lose patients between the steps</h2>
+    <p class="lead">Ads and social media bring the messages in. Slow replies, empty slots and missed follow-ups let them slip away. Kate closes each gap.</p>
+    <div class="route" id="route"></div>
+  </div>
+</section>
+
+<section class="band" id="team" style="padding-top:0">
+  <div class="wrap">
+    <h2>Meet <span data-k="assistant">Kate</span> and her team</h2>
+    <p class="lead">Patients only ever talk to Kate. Behind her, specialist AI agents each handle one job, and a person steps in whenever one is needed.</p>
+    <div class="team">
+      <div class="grp"><h3>Working with your patients</h3><p>Every conversation, on every channel, any hour.</p><div id="agP"></div></div>
+      <div class="grp staff"><h3>Working for your team</h3><p>On a schedule, without anyone having to ask.</p><div id="agS"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="features" style="padding-top:0">
+  <div class="wrap">
+    <h2>Everything a front desk needs, in one place</h2>
+    <p class="lead">Built from the ground up for how aesthetic clinics actually work.</p>
+    <div class="feat" id="feat"></div>
+  </div>
+</section>
+
+<section class="band" id="your-clinic" style="padding-top:0">
+  <div class="wrap">
+    <h2>Built around your clinic, not the other way round</h2>
+    <p class="lead">Every clinic has different priorities. We start by understanding yours, then set up only what will make a difference, connected to the systems you already use.</p>
+    <div class="split">
+      <ol class="steps" id="steps"></ol>
+      <div><h3>Works with what you already use</h3><p class="note" style="margin:0 0 14px">No need to change your booking system or payment provider. We connect Kate to them.</p><ul class="sys" id="sys"></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band finder" id="finder">
+  <div class="wrap">
+    <h2>What does your clinic need?</h2>
+    <p class="lead">Tick the challenges your clinic faces. You'll see which agents would help most, and what to start with.</p>
+    <div class="fgrid">
+      <div><div class="probs" id="probs"></div><p class="note">Two are ticked as an example. Change them to match your clinic.</p></div>
+      <div class="result" aria-live="polite">
+        <h3>Suggested for your clinic</h3>
+        <div id="res"></div>
+        <div class="cta">
+          <a class="btn b2" id="sendWa" href="#contact">Send to us on WhatsApp</a>
+          <a class="btn b4" id="sendMail" href="#contact">Email it</a>
+          <button class="btn b4" id="copy" type="button">Copy</button>
+        </div>
+        <textarea id="msgBox" readonly aria-label="Message with your clinic's priorities"></textarea>
+        <p class="copied" id="copied"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band demo" id="demo">
+  <div class="wrap">
+    <div>
+      <h2>See Kate at work</h2>
+      <p class="lead" style="color:var(--ink);margin-bottom:16px">Try the live demo as a patient, with a sample clinic. Things to try:</p>
+      <ul><li>Ask about prices, or book a consult and pay a sample deposit</li><li>Ask a medical question and watch it go to the nurse</li><li>Skip ahead to see reminders, follow-ups and the owner's morning report</li></ul>
+    </div>
+    <a class="btn b3 demo-link" href="https://keitgh.github.io/clinic-chatbot-demo/">Open the live demo</a>
+  </div>
+</section>
+
+<section class="band" id="safety">
+  <div class="wrap">
+    <h2>Safe for a medical clinic</h2>
+    <p class="lead">Kate is designed around Singapore's rules for medical clinics and patient data, with people in charge of every clinical decision.</p>
+    <div class="safe" id="safe"></div>
+  </div>
+</section>
+
+<section class="band" id="grow" style="padding-top:0">
+  <div class="wrap split">
+    <div>
+      <h2>Quick to roll out, ready to grow</h2>
+      <p class="lead" style="margin-bottom:20px">Kate runs on the official WhatsApp Business Platform and Meta's messaging connections, so she works in the apps your patients already use.</p>
+      <div class="chan"><span>WhatsApp</span><span>Instagram</span><span>Facebook Messenger</span></div>
+    </div>
+    <ul class="sys" id="scale"></ul>
+  </div>
+</section>
+
+<section class="band" id="faq" style="padding-top:0">
+  <div class="wrap" style="max-width:860px">
+    <h2>Questions clinics ask</h2>
+    <div id="faqs"></div>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <div><h2>Tell us what your clinic needs</h2><p>Message us on WhatsApp or email us. We'll set up a short discovery call and a free look at how your clinic handles enquiries today.</p></div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="yr">2026</span> <span data-k="name">Clinic AI Concierge</span></span><span>The live demo uses a fictional clinic, patient and prices.</span></div></footer>
+
+<script src="config.js"></script>
+<script>
+{
+const S=Object.assign({name:'Clinic AI Concierge',assistant:'Kate',email:'',whatsapp:'',phoneDisplay:'',messenger:'',instagram:'',demoContacts:false,demo:'',whatsappGreeting:''},window.SITE||{});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wa=t=>S.whatsapp?`https://wa.me/${S.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(t)}`:'#contact';
+const mail=(subj,body)=>S.email?`mailto:${S.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`:'#contact';
+
+document.querySelectorAll('[data-k]').forEach(el=>{const v=S[el.dataset.k];if(v)el.textContent=v});
+document.title=`${S.name}: an AI front desk for aesthetic clinics`;
+document.querySelectorAll('.wa').forEach(a=>{a.href=wa(S.whatsappGreeting);if(S.whatsapp){a.target='_blank';a.rel='noopener'}});
+document.querySelectorAll('.demo-link').forEach(a=>{if(S.demo)a.href=S.demo;a.target='_blank';a.rel='noopener'});
+$('yr').textContent=new Date().getFullYear();
+
+const ic=(d)=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ROUTE=[
+  ['Enquiry','Replies take hours, and late-night messages wait until morning.','Kate replies within a minute, any hour.',ic('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')],
+  ['Booking','Several messages to agree a slot, and nothing holds it.','Live slots and a deposit link confirm it.',ic('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')],
+  ['Visit','Empty slots and no-shows waste the doctor\'s time.','Reminders with one-tap confirm or change.',ic('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>')],
+  ['Follow-up','"Let me think about it", then nobody gets back to the patient.','Doctor-approved check-ins after every consult.',ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')],
+  ['Rebooking','Top-ups fall due and no one reminds the patient.','Reminders when a repeat treatment is due.',ic('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>')]
+];
+$('route').innerHTML=ROUTE.map(r=>`<div class="stop"><div class="dot">${r[3]}</div><h3>${r[0]}</h3><p>${r[1]}</p><div class="fix">${r[2]}</div></div>`).join('');
+
+const AP=[['Front desk','Answers questions, prices and opening hours, and works out what each patient needs'],['Booking','Offers open slots, takes the deposit, confirms, and handles changes'],['Billing','Sends deposit links, itemised bills and receipts on WhatsApp'],['Care follow-up','Checks in after consults and treatments, including treatments the doctor recommended or referred'],['Rebooking','Reminds patients when a top-up is due, and welcomes back patients who haven\'t returned']];
+const AS=[['Morning report','8 am: what happened yesterday, and what needs you today'],['Follow-up drafts','7:30 am: personal follow-ups written for your team to check and send'],['Hot-lead alerts','Hourly: patients close to booking who need a person to reply now'],['Friday scorecard','Before your weekly meeting: the week\'s results against your targets']];
+const ag=(a,i)=>`<div class="ag"><i>${i}</i><div><b>${a[0]}</b><span>${a[1]}</span></div></div>`;
+$('agP').innerHTML=AP.map((a,i)=>ag(a,i+1)).join('');
+$('agS').innerHTML=AS.map((a,i)=>ag(a,i+6)).join('');
+
+const FEAT=[['One inbox for every channel','WhatsApp, Instagram and Facebook Messenger conversations in one place for your team.'],['Answers only from your information','Kate uses your doctor-approved prices, treatments and policies, and never guesses.'],['English and Mandarin','Kate replies in the patient\'s language. Other languages go to your team.'],['Digital pre-visit forms','Sent after booking and reviewed by your nurse before the visit.'],['Handover with a summary','When a person is needed, they get the patient\'s question and booking status, so no one repeats themselves.'],['Know which ads work','Every enquiry is tagged with the ad or channel it came from, all the way to a booked visit.'],['Consent built in','Offers and reminders only go to patients who agreed. Patients can reply STOP at any time.'],['Your clinic\'s look and voice','Your name, logo and tone in every message, bill and receipt.'],['Ready for more branches','Each branch can have its own number and calendar, with one report across them all.']];
+$('feat').innerHTML=FEAT.map(f=>`<div class="f"><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('');
+
+const STEPS=[['Discovery','We learn how your clinic works and what matters most to you.'],['A look at today','We measure how quickly enquiries are answered and where patients drop off.'],['Agree priorities','Together we choose the agents that will make the biggest difference first.'],['Connect and test','We connect Kate to your systems and test every answer and rule before go-live.'],['Go live in phases','Start with what matters most, then add more as results come in.'],['Review every month','We review results with you and keep improving Kate.']];
+$('steps').innerHTML=STEPS.map(s=>`<li><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join('');
+const SYS=[['Booking or clinic management system','Kate offers your real open slots and adds bookings to your calendar.'],['Payments','Deposit and bill links for PayNow and cards, through your payment provider.'],['Calendars','For clinics that book in a shared calendar.'],['Ad accounts','So you can see which campaigns bring booked patients.']];
+$('sys').innerHTML=SYS.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join('');
+
+const SAFE=[['No medical advice','Medical questions always go to your nurse or doctor, with a summary of the chat.'],['Urgent symptoms escalated at once','Kate gives your clinic number and 995 straight away, and alerts your team.'],['Doctor-approved wording','Every answer and template is approved by your doctor before go-live.'],['Patients know it\'s AI','Kate always says she\'s an AI assistant, and a person is one message away.'],['PDPA from day one','Consent for offers is recorded, and reports to staff never include health details.'],['Your clinic stays in control','Your clinic keeps ownership of its accounts and patient data.']];
+$('safe').innerHTML=SAFE.map(s=>`<div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+const SCALE=[['Start small','Begin with one channel and the agents that matter most, then add more.'],['Add branches','Each branch can have its own number, calendar and team, with one report across all of them.'],['Add channels','WhatsApp, Instagram and Messenger can be switched on one by one.'],['Change as you grow','Agents, rules and templates are updated as your services and priorities change.']];
+$('scale').innerHTML=SCALE.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join('');
+
+const FAQ=[['Is Kate a chatbot?','Kate is an AI assistant that answers from your clinic\'s own approved information, books appointments, and hands over to your team. She works inside the apps your patients already use.'],['Will Kate give medical advice?','No. Any question about health, suitability, medicines or side effects goes to your nurse or doctor. Kate also sends urgent symptoms to your clinic straight away, with the 995 emergency number.'],['Will patients know they are talking to AI?','Yes. Kate introduces herself as the clinic\'s AI assistant, and offers a team member whenever a patient asks.'],['Do we have to change our booking system?','No. We connect Kate to the systems you already use wherever they allow it. If a system can\'t be connected, Kate can send your existing booking link instead.'],['What happens after clinic hours?','Kate keeps answering questions and booking appointments. Anything that needs a person is queued for your team, and appears in the next morning\'s report.'],['How long does it take to go live?','It depends on your priorities and systems. Clinics usually start with one phase, such as enquiries and booking, and add more once it\'s running well.'],['How much does it cost?','Each clinic is different, so after a discovery call and a look at your current enquiries, we propose a fixed-price first phase.'],['Who owns our data?','Your clinic owns its accounts and patient data. We handle it under Singapore\'s PDPA and the agreements we sign with you.']];
+$('faqs').innerHTML=FAQ.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+
+const cards=[];
+if(S.whatsapp)cards.push(`<a href="${esc(wa(S.whatsappGreeting))}" target="_blank" rel="noopener"><span>WhatsApp</span><b>${esc(S.phoneDisplay||'+'+S.whatsapp)}</b></a>`);
+if(S.email)cards.push(`<a href="${esc(mail(S.name+' enquiry','Hi, I would like to find out more about an AI front desk for my clinic.'))}"><span>Email</span><b>${esc(S.email)}</b></a>`);
+if(S.messenger)cards.push(`<a href="https://m.me/${encodeURIComponent(S.messenger)}" target="_blank" rel="noopener"><span>Facebook Messenger</span><b>Message us</b></a>`);
+if(S.instagram)cards.push(`<a href="https://ig.me/m/${encodeURIComponent(S.instagram)}" target="_blank" rel="noopener"><span>Instagram</span><b>@${esc(S.instagram)}</b></a>`);
+$('cards').innerHTML=cards.join('')+(S.demoContacts?'<p class="democ">These are demo contact details and don’t reach anyone yet.</p>':'');
+
+/* needs finder */
+const MOD={front:['Front desk agent','Answers every enquiry within a minute, day and night'],booking:['Booking agent','Open slots, deposits, confirmations and reminders'],billing:['Billing agent','Deposit links, bills and receipts on WhatsApp'],forms:['Pre-visit forms','Digital forms, reviewed by your nurse'],care:['Care follow-up agent','Check-ins after consults and recommended treatments'],drafts:['Follow-up drafts','Personal follow-ups written for your team each morning'],hot:['Hot-lead alerts','Patients close to booking, flagged within the hour'],rebook:['Rebooking agent','Top-up reminders and welcoming patients back'],report:['Morning report','Yesterday at a glance, and what needs you today'],track:['Ad and channel tracking','Which ads and channels bring booked patients'],score:['Friday scorecard','The week\'s results against your targets']};
+const ORDER=['front','booking','billing','forms','care','drafts','hot','rebook','report','track','score'];
+const PROBS=[['Slow replies, especially after hours',['front']],['Booking takes too many messages',['booking','front']],['Patients don\'t turn up',['booking']],['Patients go quiet after the consult',['care','drafts']],['Patients don\'t come back for top-ups',['rebook']],['Chasing payments and sending bills',['billing']],['Paper forms at reception',['forms']],['Front desk is overloaded',['front','booking']],['Promising leads slip through',['hot']],['No clear view of yesterday or the week',['report','score']],['Not sure which ads bring patients',['track','score']]];
+$('probs').innerHTML=PROBS.map((p,i)=>`<label><input type="checkbox" id="p${i}" value="${i}" ${i===0||i===2?'checked':''}>${esc(p[0])}</label>`).join('');
+let msg='';
+function update(){
+  const picked=[...document.querySelectorAll('#probs input:checked')].map(c=>PROBS[+c.value]);
+  const mods=ORDER.filter(m=>picked.some(p=>p[1].includes(m)));
+  const first=mods.slice(0,3),later=mods.slice(3);
+  const li=m=>`<li><b>${MOD[m][0]}</b><span>${MOD[m][1]}</span></li>`;
+  $('res').innerHTML=mods.length?`<h4>Start with</h4><ul class="ph1">${first.map(li).join('')}</ul>${later.length?`<h4>Then add</h4><ul class="ph2">${later.map(li).join('')}</ul>`:''}`:'<p class="note" style="margin:0 0 16px">Tick at least one challenge to see suggestions.</p>';
+  msg=picked.length?`Hi, I'd like to talk about an AI front desk for my clinic.\n\nOur main challenges:\n${picked.map(p=>'- '+p[0]).join('\n')}\n\nYour website suggested starting with: ${first.map(m=>MOD[m][0]).join(', ')}.`:S.whatsappGreeting;
+  $('msgBox').value=msg;
+  $('sendWa').href=wa(msg);
+  $('sendMail').href=mail('My clinic\'s priorities',msg);
+  $('sendWa').hidden=!S.whatsapp;$('sendMail').hidden=!S.email;
+  if(S.whatsapp){$('sendWa').target='_blank';$('sendWa').rel='noopener'}
+}
+$('probs').addEventListener('change',update);
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg);$('copied').textContent='Copied. Paste it into a message to us.'}catch(e){$('msgBox').select();$('copied').textContent='Select the text in the box and copy it.'}});
+update();
+}
+</script>
+</body>
+</html>
